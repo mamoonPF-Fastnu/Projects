@@ -101,5 +101,82 @@
   <footer>
     <p>© 2025 Mamoon Ahmed. All rights reserved.</p>
   </footer>
+  <!-- Scroll-to-Top Button -->
+<button class="scroll-top" title="Go to top">↑</button>
+
+<!-- JavaScript Animation & Interaction -->
+<script>
+  // Typing Animation
+  const typingText = ["Student", "Developer", "Designer", "Dreamer"];
+  const typedSpan = document.querySelector(".hero-content p");
+  let textIndex = 0, charIndex = 0, isDeleting = false;
+
+  function type() {
+    const currentText = typingText[textIndex];
+    typedSpan.textContent = isDeleting
+      ? currentText.substring(0, charIndex--)
+      : currentText.substring(0, charIndex++);
+
+    if (!isDeleting && charIndex === currentText.length) {
+      isDeleting = true;
+      setTimeout(type, 1000);
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      textIndex = (textIndex + 1) % typingText.length;
+      setTimeout(type, 300);
+    } else {
+      setTimeout(type, isDeleting ? 50 : 100);
+    }
+  }
+  document.addEventListener("DOMContentLoaded", type);
+
+  // Scroll Reveal
+  const sections = document.querySelectorAll(".section");
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    },
+    { threshold: 0.2 }
+  );
+  sections.forEach(section => observer.observe(section));
+
+  // Active Nav Link
+  const navLinks = document.querySelectorAll(".nav-menu a");
+  const sectionPositions = {};
+  document.addEventListener("scroll", () => {
+    sections.forEach(section => sectionPositions[section.id] = section.offsetTop - 100);
+    let current = "home";
+    for (let id in sectionPositions) {
+      if (window.scrollY >= sectionPositions[id]) {
+        current = id;
+      }
+    }
+    navLinks.forEach(link => {
+      link.classList.remove("active");
+      if (link.getAttribute("href").includes(current)) {
+        link.classList.add("active");
+      }
+    });
+
+    // Scroll-to-Top Button Visibility
+    document.querySelector(".scroll-top").style.display =
+      window.scrollY > 400 ? "block" : "none";
+  });
+
+  // Scroll to Top
+  document.querySelector(".scroll-top").addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Responsive Menu Toggle
+  document.querySelector(".menu-toggle").addEventListener("click", () => {
+    document.querySelector(".nav-menu").classList.toggle("active");
+  });
+</script>
+
 </body>
 </html>
