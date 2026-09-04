@@ -1,0 +1,52 @@
+# class Account:
+#     def __init__(self,name,acc_num,bal):
+#          self.name=name
+#          self.acc_num=acc_num
+#          self.bal = bal
+
+#     def withdraw(self,ammount):
+#            if self.bal >0 and bal >= ammount:
+#                self.bal-= ammount 
+#             else:
+#                 print("Insufficient Funds")
+#     def disposit(self,ammount):
+#               self.balance+= ammount 
+
+
+
+
+#     def display(self):
+#         print(f"this is my name {self.name}\a Account Number{self.acc_num}\n Account Balance {self.bal}")
+         
+
+                   
+# acc1=Account("Anish Kuamr",1001, 6500)
+# acc1.display()
+
+# print(acc1.__dict__)
+
+class Account:
+    def __init__(self, name, acc_num, bal):
+        self.name = name
+        self.acc_num = acc_num
+        self.bal = bal
+
+    def withdraw(self, amount):
+        if self.bal > 0 and self.bal >= amount:
+            self.bal -= amount
+        else:
+            print("Insufficient Funds")
+
+    def deposit(self, amount):
+        self.bal += amount
+
+    def display(self):
+             acc1.display("This is my name {self.name}\n"
+              f"Account Number {self.acc_num}\n"
+              f"Account Balance {self.bal}")
+
+
+acc1 = Account("Anish Kumar", 1001, 6500)
+acc1.display()
+
+print(acc1.__dict__)
