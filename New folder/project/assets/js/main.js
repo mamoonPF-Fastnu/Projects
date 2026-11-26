@@ -43,18 +43,20 @@ const scrollActive = () =>{
 window.addEventListener('scroll', scrollActive)
 
 
-const sr = ScrollReveal({
-    origin: 'top',
-    distance: '60px',
-    duration: 2000,
-    delay: 200,
-//     reset: true
-});
+if (typeof ScrollReveal !== "undefined") {
+    const sr = ScrollReveal({
+        origin: 'top',
+        distance: '60px',
+        duration: 2000,
+        delay: 200,
+    //     reset: true
+    });
 
-sr.reveal('.home__data, .about__img, .skills__subtitle, .skills__text',{}); 
-sr.reveal('.home__img, .about__subtitle, .about__text, .skills__img',{delay: 400}); 
-sr.reveal('.home__social-icon',{ interval: 200}); 
-sr.reveal('.skills__data, .work__img, .contact__input',{interval: 200}); 
+    sr.reveal('.home__data, .about__img, .skills__subtitle, .skills__text',{}); 
+    sr.reveal('.home__img, .about__subtitle, .about__text, .skills__img',{delay: 400}); 
+    sr.reveal('.home__social-icon',{ interval: 200}); 
+    sr.reveal('.skills__data, .work__img, .contact__input',{interval: 200});
+}
 
 
 const words = ["Web Designer", "Developer", "UI/UX Expert", "Python Programmer"];
@@ -92,3 +94,25 @@ function typeEffect() {
 }
 
 document.addEventListener("DOMContentLoaded", typeEffect);
+
+
+const contactForm = document.getElementById("contact-form");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(contactForm);
+    const name = formData.get("name").trim();
+    const email = formData.get("email").trim();
+    const message = formData.get("message").trim();
+
+    const subject = encodeURIComponent(`Portfolio message from ${name}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+    );
+
+    window.location.href =
+      `mailto:mamoonahmed1122@gmail.com?subject=${subject}&body=${body}`;
+  });
+}
