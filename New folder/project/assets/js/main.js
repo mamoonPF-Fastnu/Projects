@@ -32,7 +32,9 @@ const scrollActive = () =>{
               sectionTop = current.offsetTop - 58,
               sectionId = current.getAttribute('id'),
               sectionsClass = document.querySelector('.nav__menu a[href*=' + sectionId + ']')
-        
+
+        if (!sectionsClass) return
+
         if(scrollDown > sectionTop && scrollDown <= sectionTop + sectionHeight){
             sectionsClass.classList.add('active-link')
         }else{
@@ -103,9 +105,11 @@ if (contactForm) {
     event.preventDefault();
 
     const formData = new FormData(contactForm);
-    const name = formData.get("name").trim();
-    const email = formData.get("email").trim();
-    const message = formData.get("message").trim();
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const message = String(formData.get("message") || "").trim();
+
+    if (!name || !email || !message) return;
 
     const subject = encodeURIComponent(`Portfolio message from ${name}`);
     const body = encodeURIComponent(
@@ -114,5 +118,6 @@ if (contactForm) {
 
     window.location.href =
       `mailto:mamoonahmed1122@gmail.com?subject=${subject}&body=${body}`;
+    contactForm.reset();
   });
 }
