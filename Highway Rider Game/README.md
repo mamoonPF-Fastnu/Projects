@@ -1,2 +1,23 @@
-<h1> HIGHWAY RIDER GAME</h1><br>
-<em><b> A inspiration from typical browser game brought to reality </b></em>
+<h1>HIGHWAY RIDER GAME</h1>
+<em><b>An inspiration from a typical browser game brought to reality.</b></em>
+
+## Run the game with accounts and the live leaderboard
+
+The game now includes a SQLite-backed Node.js server. It stores each player's username, a one-way scrypt password hash, best score, and online/offline presence.
+
+1. Install Node.js 22.13 or newer.
+2. From this folder, run `npm start`.
+3. Open <http://localhost:3000> in the browser.
+
+The browser game must be opened through the server rather than by double-clicking the HTML file. The SQLite database is created automatically at `data/highway-rider.sqlite` and is ignored by Git.
+
+### Included API
+
+- `POST /api/auth/register` and `POST /api/auth/login` create a session and mark the player online.
+- `POST /api/heartbeat` keeps an active player online; players without a heartbeat for 45 seconds become offline.
+- `POST /api/auth/logout` ends the session and marks the player offline when no other session remains.
+- `POST /api/score` stores the highest score submitted by the signed-in player.
+- `GET /api/leaderboard` returns every player ordered by score.
+- `GET /api/leaderboard/stream` sends real-time leaderboard and presence changes using Server-Sent Events.
+
+Run the backend checks with `npm test`.

@@ -152,15 +152,25 @@
     <!-- TITLE / LIVE 3D SHOWROOM GARAGE (from 2.html) -->
     <div id="titleScreen" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-5 pointer-events-none">
         <!-- Top Bar -->
-        <div class="flex items-center justify-between pointer-events-auto">
+        <div class="flex items-start justify-between gap-2 pointer-events-auto">
             <div class="glass-panel rounded-xl px-4 py-2">
                 <div class="font-hud text-lg sm:text-xl font-black tracking-wider text-white">HIGHWAY <span class="text-amber-400">RIDER</span></div>
                 <div class="text-[10px] uppercase tracking-[0.25em] text-slate-300">Moto Studio 3D • Career Lv.<span id="menuLevel">1</span></div>
             </div>
-            <div class="glass-panel rounded-xl px-4 py-2 text-right">
-                <div class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Garage Cash</div>
-                <div id="menuCash" class="font-hud text-lg font-black text-amber-300">$0</div>
-                <div id="menuBest" class="font-speed text-[11px] text-emerald-400">Best: 0</div>
+            <div class="flex items-start gap-2">
+                <div id="accountCard" class="glass-panel rounded-xl px-3 py-2 text-right min-w-[132px]">
+                    <div id="accountStatus" class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">● OFFLINE</div>
+                    <div id="accountName" class="font-hud text-sm font-black text-white truncate max-w-[132px]">Guest rider</div>
+                    <div class="flex justify-end gap-1 mt-1">
+                        <button id="accountBtn" class="px-2 py-1 rounded bg-amber-400 text-black text-[9px] font-black cursor-pointer">SIGN IN</button>
+                        <button id="leaderboardBtn" class="px-2 py-1 rounded bg-white/10 border border-white/15 text-[9px] font-black cursor-pointer">BOARD</button>
+                    </div>
+                </div>
+                <div class="glass-panel rounded-xl px-4 py-2 text-right">
+                    <div class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Garage Cash</div>
+                    <div id="menuCash" class="font-hud text-lg font-black text-amber-300">$0</div>
+                    <div id="menuBest" class="font-speed text-[11px] text-emerald-400">Best: 0</div>
+                </div>
             </div>
         </div>
 
@@ -208,6 +218,52 @@
                     RIDE NOW
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ACCOUNT MODAL -->
+    <div id="authModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-2xl p-6 max-w-sm w-full relative">
+            <button id="closeAuthBtn" class="absolute top-3 right-3 text-slate-400 hover:text-white text-xl cursor-pointer" aria-label="Close account dialog">×</button>
+            <div class="text-[10px] uppercase tracking-[0.25em] text-amber-400 font-bold mb-1">Player account</div>
+            <h2 id="authTitle" class="font-hud text-2xl font-black text-white mb-1">SIGN IN</h2>
+            <p id="authSubtitle" class="text-xs text-slate-300 mb-4">Sign in to sync your score and appear online.</p>
+            <form id="authForm" autocomplete="off" class="flex flex-col gap-3">
+                <label class="text-xs font-bold text-slate-300">Username
+                    <input id="authUsername" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" class="select-text mt-1 w-full rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-white outline-none focus:border-amber-400" />
+                </label>
+                <label class="text-xs font-bold text-slate-300">Password
+                    <input id="authPassword" required minlength="8" maxlength="128" type="password" autocomplete="current-password" class="select-text mt-1 w-full rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-white outline-none focus:border-amber-400" />
+                </label>
+                <label id="authConfirmWrap" class="hidden text-xs font-bold text-slate-300">Confirm password
+                    <input id="authConfirm" minlength="8" maxlength="128" type="password" autocomplete="new-password" class="select-text mt-1 w-full rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-white outline-none focus:border-amber-400" />
+                </label>
+                <div id="authMessage" class="min-h-4 text-xs text-red-300"></div>
+                <button id="authSubmit" type="submit" class="w-full py-2.5 rounded-lg bg-amber-400 text-black font-hud font-black cursor-pointer">SIGN IN</button>
+            </form>
+            <button id="authToggle" class="mt-3 w-full text-xs text-sky-300 hover:text-sky-200 cursor-pointer">Need an account? Register</button>
+        </div>
+    </div>
+
+    <!-- LIVE LEADERBOARD MODAL -->
+    <div id="leaderboardModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-2xl p-5 max-w-lg w-full max-h-[80vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <div class="text-[10px] uppercase tracking-[0.25em] text-amber-400 font-bold">Live competition</div>
+                    <h2 class="font-hud text-2xl font-black text-white">LEADERBOARD</h2>
+                </div>
+                <button id="closeLeaderboardBtn" class="text-slate-400 hover:text-white text-xl cursor-pointer" aria-label="Close leaderboard">×</button>
+            </div>
+            <div class="overflow-auto rounded-lg border border-white/10">
+                <table class="w-full text-left text-sm">
+                    <thead class="sticky top-0 bg-slate-950 text-[10px] uppercase tracking-widest text-slate-400">
+                        <tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Rider</th><th class="px-3 py-2 text-right">Score</th><th class="px-3 py-2 text-right">Status</th></tr>
+                    </thead>
+                    <tbody id="leaderboardRows"></tbody>
+                </table>
+            </div>
+            <div id="leaderboardUpdated" class="mt-2 text-[10px] text-slate-400 text-right">Connecting…</div>
         </div>
     </div>
 
@@ -287,6 +343,232 @@
         function persistSave() {
             try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
         }
+
+        // --- Account, presence, score sync, and live leaderboard -----------------
+        // The server stores only a scrypt password hash. The raw password never
+        // enters localStorage, sessionStorage, the leaderboard, or the score API.
+        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+        const AUTH_TOKEN_KEY = 'highway_rider_session_v1';
+        let authMode = 'login';
+        let authState = { token: null, player: null };
+        let leaderboardStream = null;
+
+        try { authState.token = sessionStorage.getItem(AUTH_TOKEN_KEY); } catch (_) {}
+
+        async function apiRequest(path, options = {}) {
+            const headers = Object.assign({}, options.headers || {});
+            if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+            if (authState.token) headers.Authorization = `Bearer ${authState.token}`;
+            const response = await fetch(`${API_BASE}${path}`, Object.assign({}, options, { headers }));
+            let body = {};
+            try { body = await response.json(); } catch (_) {}
+            if (!response.ok) {
+                const error = new Error(body.error || `Request failed (${response.status})`);
+                error.status = response.status;
+                throw error;
+            }
+            return body;
+        }
+
+        function updateAccountUI() {
+            const online = Boolean(authState.player);
+            const status = document.getElementById('accountStatus');
+            const name = document.getElementById('accountName');
+            const button = document.getElementById('accountBtn');
+            status.textContent = online ? '● ONLINE' : '● OFFLINE';
+            status.className = `text-[9px] uppercase tracking-widest font-bold ${online ? 'text-emerald-400' : 'text-zinc-400'}`;
+            name.textContent = online ? authState.player.username : 'Guest rider';
+            button.textContent = online ? 'SIGN OUT' : 'SIGN IN';
+            button.className = `px-2 py-1 rounded text-[9px] font-black cursor-pointer ${online ? 'bg-white/10 border border-white/15 text-white' : 'bg-amber-400 text-black'}`;
+        }
+
+        function setAuthState(player, token) {
+            authState = { player: player || null, token: token || null };
+            try {
+                if (token) sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+                else sessionStorage.removeItem(AUTH_TOKEN_KEY);
+            } catch (_) {}
+            updateAccountUI();
+        }
+
+        function setModalVisible(id, visible) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden', !visible);
+            modal.classList.toggle('flex', visible);
+        }
+
+        function renderAuthMode(message = '') {
+            const register = authMode === 'register';
+            document.getElementById('authTitle').textContent = register ? 'REGISTER' : 'SIGN IN';
+            document.getElementById('authSubtitle').textContent = register
+                ? 'Create a rider account to save your score on the live board.'
+                : 'Sign in to sync your score and appear online.';
+            document.getElementById('authConfirmWrap').classList.toggle('hidden', !register);
+            document.getElementById('authConfirm').required = register;
+            document.getElementById('authPassword').autocomplete = register ? 'new-password' : 'current-password';
+            document.getElementById('authSubmit').textContent = register ? 'CREATE ACCOUNT' : 'SIGN IN';
+            document.getElementById('authToggle').textContent = register ? 'Already registered? Sign in' : 'Need an account? Register';
+            document.getElementById('authMessage').textContent = message;
+        }
+
+        function openAuthModal(message = '') {
+            authMode = 'login';
+            document.getElementById('authForm').reset();
+            renderAuthMode(message);
+            setModalVisible('authModal', true);
+            document.getElementById('authUsername').focus();
+        }
+
+        function closeAuthModal() {
+            setModalVisible('authModal', false);
+        }
+
+        function renderLeaderboard(players, updatedAt) {
+            const body = document.getElementById('leaderboardRows');
+            body.replaceChildren();
+            if (!players.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 4;
+                cell.className = 'px-3 py-5 text-center text-slate-400';
+                cell.textContent = 'No riders yet. Create the first account.';
+                row.appendChild(cell);
+                body.appendChild(row);
+            }
+            players.forEach(player => {
+                const row = document.createElement('tr');
+                row.className = 'border-t border-white/10';
+                const rank = document.createElement('td');
+                rank.className = 'px-3 py-2 text-amber-300 font-bold';
+                rank.textContent = player.rank;
+                const rider = document.createElement('td');
+                rider.className = 'px-3 py-2 text-white font-bold';
+                rider.textContent = player.username;
+                const scoreCell = document.createElement('td');
+                scoreCell.className = 'px-3 py-2 text-right text-amber-300 font-speed';
+                scoreCell.textContent = Number(player.score).toLocaleString();
+                const status = document.createElement('td');
+                status.className = `px-3 py-2 text-right text-[10px] font-bold ${player.status === 'online' ? 'text-emerald-400' : 'text-slate-500'}`;
+                status.textContent = player.status.toUpperCase();
+                row.append(rank, rider, scoreCell, status);
+                body.appendChild(row);
+            });
+            document.getElementById('leaderboardUpdated').textContent = updatedAt
+                ? `Updated ${new Date(updatedAt).toLocaleTimeString()}`
+                : 'Live updates enabled';
+        }
+
+        async function refreshLeaderboard() {
+            try {
+                const data = await apiRequest('/api/leaderboard');
+                renderLeaderboard(data.players || [], data.updatedAt);
+            } catch (_) {
+                document.getElementById('leaderboardUpdated').textContent = 'Server unavailable — start the game server.';
+            }
+        }
+
+        function connectLeaderboardStream() {
+            if (!window.EventSource) return;
+            if (leaderboardStream) leaderboardStream.close();
+            leaderboardStream = new EventSource(`${API_BASE}/api/leaderboard/stream`);
+            leaderboardStream.addEventListener('leaderboard', event => {
+                try {
+                    const data = JSON.parse(event.data);
+                    renderLeaderboard(data.players || [], data.updatedAt);
+                } catch (_) {}
+            });
+            leaderboardStream.onerror = () => {
+                document.getElementById('leaderboardUpdated').textContent = 'Reconnecting to live board…';
+            };
+        }
+
+        async function syncScore(scoreToSync) {
+            if (!authState.token) return;
+            try {
+                const data = await apiRequest('/api/score', {
+                    method: 'POST',
+                    body: JSON.stringify({ score: Math.floor(scoreToSync) })
+                });
+                authState.player = data.player;
+                updateAccountUI();
+            } catch (error) {
+                if (error.status === 401) setAuthState(null, null);
+            }
+        }
+
+        async function submitAuth(event) {
+            event.preventDefault();
+            const username = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const confirm = document.getElementById('authConfirm').value;
+            if (authMode === 'register' && password !== confirm) {
+                renderAuthMode('Passwords do not match.');
+                return;
+            }
+            const submit = document.getElementById('authSubmit');
+            submit.disabled = true;
+            submit.textContent = 'PLEASE WAIT…';
+            try {
+                const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+                const data = await apiRequest(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+                setAuthState(data.player, data.token);
+                closeAuthModal();
+                await syncScore(save.bestScore || 0);
+                await refreshLeaderboard();
+            } catch (error) {
+                renderAuthMode(error.message);
+            } finally {
+                submit.disabled = false;
+                submit.textContent = authMode === 'register' ? 'CREATE ACCOUNT' : 'SIGN IN';
+            }
+        }
+
+        async function signOut() {
+            try { if (authState.token) await apiRequest('/api/auth/logout', { method: 'POST' }); } catch (_) {}
+            setAuthState(null, null);
+            await refreshLeaderboard();
+        }
+
+        async function bootstrapAccount() {
+            updateAccountUI();
+            if (authState.token) {
+                try {
+                    const data = await apiRequest('/api/me');
+                    authState.player = data.player;
+                    updateAccountUI();
+                    await syncScore(save.bestScore || 0);
+                } catch (_) {
+                    setAuthState(null, null);
+                }
+            }
+            await refreshLeaderboard();
+            connectLeaderboardStream();
+            window.setInterval(async () => {
+                if (!authState.token) return;
+                try {
+                    const data = await apiRequest('/api/heartbeat', { method: 'POST' });
+                    authState.player = data.player;
+                    updateAccountUI();
+                } catch (error) {
+                    if (error.status === 401) setAuthState(null, null);
+                }
+            }, 15_000);
+        }
+
+        document.getElementById('authForm').addEventListener('submit', submitAuth);
+        document.getElementById('authToggle').onclick = () => {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            renderAuthMode();
+        };
+        document.getElementById('closeAuthBtn').onclick = closeAuthModal;
+        document.getElementById('accountBtn').onclick = () => authState.player ? signOut() : openAuthModal();
+        document.getElementById('leaderboardBtn').onclick = () => { refreshLeaderboard(); setModalVisible('leaderboardModal', true); };
+        document.getElementById('closeLeaderboardBtn').onclick = () => setModalVisible('leaderboardModal', false);
+        bootstrapAccount();
+
         function getBikeUpgrades(bikeId) {
             if (!save.upgrades[bikeId]) save.upgrades[bikeId] = { power: 0, handle: 0, brake: 0 };
             return save.upgrades[bikeId];
@@ -1610,6 +1892,10 @@
         }
 
         function startGame() {
+            if (!authState.player) {
+                openAuthModal('Sign in or register before starting a ride so your score can be saved.');
+                return;
+            }
             if (playerLevel() < unlockLevel()) return refreshModeUI();
             const baseBike = BIKES[garageIndex];
             if (!save.owned.includes(baseBike.id)) {
@@ -1666,6 +1952,7 @@
             save.cash += finalCash;
             save.xp = (save.xp || 0) + (gameMode === 'freeride' ? 0 : finalScore);
             persistSave(); refreshModeUI();
+            syncScore(finalScore);
 
             document.getElementById('goTitle').textContent = titleText;
             document.getElementById('goBadge').classList.toggle('hidden', !isNewBest);

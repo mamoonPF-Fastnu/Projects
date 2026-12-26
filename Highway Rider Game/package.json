@@ -1,0 +1,14 @@
+{
+  "name": "highway-rider-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Highway Rider game with account-backed scores and a live leaderboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 server.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
