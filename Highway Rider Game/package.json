@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "build:frontend": "node scripts/build-frontend.js",
     "test": "node --test --test-concurrency=1 server.test.js"
   },
   "engines": {

@@ -24,3 +24,11 @@ Opening `http://localhost:3000` is recommended. The HTML also detects `file://` 
 - `GET /api/leaderboard/stream` sends real-time leaderboard and presence changes using Server-Sent Events.
 
 Run the backend checks with `npm test`.
+
+## Separate cloud hosting (Render)
+
+`../render.yaml` describes two independent services: a static game site and an API-only Node.js backend. The static build writes the backend's public URL into `dist/config.js`, and the API stores SQLite at `/var/data/highway-rider.sqlite` on a persistent disk.
+
+To deploy, connect the parent `CODES---PYTHON` Git repository to Render and create a Blueprint from its `render.yaml`. The API is configured on a paid, always-on compute plan with a 1 GB persistent disk; Render's free web services cannot attach persistent disks and spin down when idle. Review Render's current pricing before creating the Blueprint. If Render assigns the frontend a different URL than `https://highway-rider-game.onrender.com`, update the API's `CORS_ORIGIN` to that exact frontend origin and redeploy the API.
+
+The cloud database starts empty. Accounts stored in the local `data/highway-rider.sqlite` file are not copied automatically; create/register the account on the hosted game unless you separately migrate that database.

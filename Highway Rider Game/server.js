@@ -8,14 +8,14 @@ const { DatabaseSync } = require('node:sqlite');
 
 const ROOT_DIR = __dirname;
 const GAME_FILE = path.join(ROOT_DIR, 'Source Code', 'Highway_Rider.html');
-const DEFAULT_DB_FILE = path.join(ROOT_DIR, 'data', 'highway-rider.sqlite');
+const DEFAULT_DB_FILE = process.env.DATABASE_PATH || path.join(ROOT_DIR, 'data', 'highway-rider.sqlite');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const ONLINE_WINDOW_MS = 45 * 1000;
 const MAX_BODY_BYTES = 64 * 1024;
 const PASSWORD_KEY_BYTES = 64;
 const PASSWORD_SCRYPT = { N: 16_384, r: 8, p: 1, maxmem: 32 * 1024 * 1024 };
 
-function createServer({ dbFile = DEFAULT_DB_FILE, gameFile = GAME_FILE } = {}) {
+function createServer({ dbFile = DEFAULT_DB_FILE, gameFile = GAME_FILE, serveGame = process.env.SERVE_GAME !== 'false' } = {}) {
     fs.mkdirSync(path.dirname(dbFile), { recursive: true });
     const db = new DatabaseSync(dbFile);
     db.exec(`
@@ -240,12 +240,19 @@ function createServer({ dbFile = DEFAULT_DB_FILE, gameFile = GAME_FILE } = {}) {
 
     function setCorsHeaders(req, res) {
         const origin = req.headers.origin;
-        if (origin) {
+        const defaultOrigins = [
+            'http://localhost:3000', 'http://127.0.0.1:3000',
+            'http://localhost:5500', 'http://127.0.0.1:5500',
+            'http://localhost:8080', 'http://127.0.0.1:8080'
+        ];
+        const allowedOrigins = (process.env.CORS_ORIGIN || defaultOrigins.join(','))
+            .split(',').map(value => value.trim()).filter(Boolean);
+        if (origin && allowedOrigins.includes(origin)) {
             res.setHeader('Access-Control-Allow-Origin', origin);
             res.setHeader('Vary', 'Origin');
         }
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
     }
 
     async function handleApi(req, res, url) {
@@ -418,6 +425,10 @@ function createServer({ dbFile = DEFAULT_DB_FILE, gameFile = GAME_FILE } = {}) {
                 writeError(res, 405, 'Method not allowed.');
                 return;
             }
+            if (!serveGame) {
+                writeError(res, 404, 'The game frontend is hosted separately.');
+                return;
+            }
             if (url.pathname !== '/') {
                 writeError(res, 404, 'Not found.');
                 return;
@@ -458,7 +469,7 @@ function createServer({ dbFile = DEFAULT_DB_FILE, gameFile = GAME_FILE } = {}) {
 if (require.main === module) {
     const port = Number(process.env.PORT) || 3000;
     const app = createServer();
-    app.server.listen(port, () => {
+    app.server.listen(port, '0.0.0.0', () => {
         console.log(`Highway Rider server listening on http://localhost:${port}`);
         console.log('SQLite database:', DEFAULT_DB_FILE);
     });

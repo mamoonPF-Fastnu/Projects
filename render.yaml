@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: highway-rider-api
+    runtime: node
+    rootDir: Highway Rider Game
+    plan: 0.5c-512mb
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: highway-rider-sqlite
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/highway-rider.sqlite
+      - key: SERVE_GAME
+        value: "false"
+      - key: CORS_ORIGIN
+        value: https://highway-rider-game.onrender.com
+
+  - type: web
+    name: highway-rider-game
+    runtime: static
+    rootDir: Highway Rider Game
+    buildCommand: npm install && npm run build:frontend
+    staticPublishPath: dist
+    envVars:
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: highway-rider-api
+          envVarKey: RENDER_EXTERNAL_URL
