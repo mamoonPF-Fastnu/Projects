@@ -9,7 +9,9 @@ The game now includes a SQLite-backed Node.js server. It stores each player's us
 2. From this folder, run `npm start`.
 3. Open <http://localhost:3000> in the browser.
 
-The browser game must be opened through the server rather than by double-clicking the HTML file. The SQLite database is created automatically at `data/highway-rider.sqlite` and is ignored by Git.
+When this repository is opened in VS Code, the `Highway Rider: start backend` task runs automatically on folder open. If VS Code asks whether to allow automatic tasks, choose **Allow**. You can still run `npm start` manually from the `Highway Rider Game` folder.
+
+Opening `http://localhost:3000` is recommended. The HTML also detects `file://` and VS Code Live Server pages and routes their API requests to the backend on port 3000, as long as `npm start` is already running. The SQLite database is created automatically at `data/highway-rider.sqlite` and is ignored by Git.
 
 ### Included API
 

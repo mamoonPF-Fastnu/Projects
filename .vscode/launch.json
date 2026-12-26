@@ -7,9 +7,10 @@
         {
             "type": "chrome",
             "request": "launch",
-            "name": "Launch Chrome against localhost",
-            "url": "http://localhost:8080",
-            "webRoot": "${workspaceFolder}"
+            "name": "Launch Highway Rider",
+            "url": "http://localhost:3000",
+            "webRoot": "${workspaceFolder}/Highway Rider Game",
+            "preLaunchTask": "Highway Rider: start backend"
         }
     ]
 }

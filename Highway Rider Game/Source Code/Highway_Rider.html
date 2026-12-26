@@ -153,24 +153,28 @@
     <div id="titleScreen" class="fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-5 pointer-events-none">
         <!-- Top Bar -->
         <div class="flex items-start justify-between gap-2 pointer-events-auto">
-            <div class="glass-panel rounded-xl px-4 py-2">
-                <div class="font-hud text-lg sm:text-xl font-black tracking-wider text-white">HIGHWAY <span class="text-amber-400">RIDER</span></div>
-                <div class="text-[10px] uppercase tracking-[0.25em] text-slate-300">Moto Studio 3D • Career Lv.<span id="menuLevel">1</span></div>
-            </div>
-            <div class="flex items-start gap-2">
-                <div id="accountCard" class="glass-panel rounded-xl px-3 py-2 text-right min-w-[132px]">
-                    <div id="accountStatus" class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">● OFFLINE</div>
-                    <div id="accountName" class="font-hud text-sm font-black text-white truncate max-w-[132px]">Guest rider</div>
-                    <div class="flex justify-end gap-1 mt-1">
-                        <button id="accountBtn" class="px-2 py-1 rounded bg-amber-400 text-black text-[9px] font-black cursor-pointer">SIGN IN</button>
-                        <button id="leaderboardBtn" class="px-2 py-1 rounded bg-white/10 border border-white/15 text-[9px] font-black cursor-pointer">BOARD</button>
+            <div class="flex flex-col items-start gap-2">
+                <div class="glass-panel rounded-xl px-4 py-2">
+                    <div class="font-hud text-lg sm:text-xl font-black tracking-wider text-white">HIGHWAY <span class="text-amber-400">RIDER</span></div>
+                    <div class="text-[10px] uppercase tracking-[0.25em] text-slate-300">Moto Studio 3D • Career Lv.<span id="menuLevel">1</span></div>
+                </div>
+                <div id="accountCard" class="glass-panel rounded-xl px-3 py-2 text-left">
+                    <div class="flex items-center gap-3">
+                        <div>
+                            <div id="accountStatus" class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">● OFFLINE</div>
+                            <div id="accountName" class="font-hud text-sm font-black text-white truncate max-w-[150px]">Guest rider</div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button id="accountBtn" class="px-2 py-1 rounded bg-amber-400 text-black text-[9px] font-black cursor-pointer">SIGN IN</button>
+                            <button id="leaderboardBtn" class="px-2 py-1 rounded bg-white/10 border border-white/15 text-[9px] font-black cursor-pointer">BOARD</button>
+                        </div>
                     </div>
                 </div>
-                <div class="glass-panel rounded-xl px-4 py-2 text-right">
-                    <div class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Garage Cash</div>
-                    <div id="menuCash" class="font-hud text-lg font-black text-amber-300">$0</div>
-                    <div id="menuBest" class="font-speed text-[11px] text-emerald-400">Best: 0</div>
-                </div>
+            </div>
+            <div class="glass-panel rounded-xl px-4 py-2 text-right">
+                <div class="text-[9px] uppercase tracking-widest text-amber-400 font-bold">Garage Cash</div>
+                <div id="menuCash" class="font-hud text-lg font-black text-amber-300">$0</div>
+                <div id="menuBest" class="font-speed text-[11px] text-emerald-400">Best: 0</div>
             </div>
         </div>
 
@@ -347,7 +351,15 @@
         // --- Account, presence, score sync, and live leaderboard -----------------
         // The server stores only a scrypt password hash. The raw password never
         // enters localStorage, sessionStorage, the leaderboard, or the score API.
-        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+        // The game is normally served by server.js on port 3000. If the HTML is
+        // opened directly or through VS Code Live Server, point API calls back
+        // to the backend instead of sending them to the static-file port. A
+        // deployment can override this with window.HIGHWAY_RIDER_API_BASE.
+        const API_BASE = window.HIGHWAY_RIDER_API_BASE || (
+            window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3000')
+                ? 'http://localhost:3000'
+                : ''
+        );
         const AUTH_TOKEN_KEY = 'highway_rider_session_v1';
         let authMode = 'login';
         let authState = { token: null, player: null };
@@ -359,7 +371,15 @@
             const headers = Object.assign({}, options.headers || {});
             if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
             if (authState.token) headers.Authorization = `Bearer ${authState.token}`;
-            const response = await fetch(`${API_BASE}${path}`, Object.assign({}, options, { headers }));
+            let response;
+            try {
+                response = await fetch(`${API_BASE}${path}`, Object.assign({}, options, { headers }));
+            } catch (networkError) {
+                const target = API_BASE || window.location.origin;
+                const error = new Error(`Cannot reach the game server at ${target}. Start it with npm start, then retry.`);
+                error.cause = networkError;
+                throw error;
+            }
             let body = {};
             try { body = await response.json(); } catch (_) {}
             if (!response.ok) {
