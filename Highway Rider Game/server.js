@@ -322,6 +322,18 @@ function createServer({ dbFile = DEFAULT_DB_FILE, gameFile = GAME_FILE } = {}) {
             return true;
         }
 
+        if (url.pathname === '/api/account' && req.method === 'DELETE') {
+            const player = authenticatedPlayer(req);
+            if (!player) {
+                writeError(res, 401, 'Sign in required.');
+                return true;
+            }
+            const result = db.prepare('DELETE FROM players WHERE id = ?').run(player.id);
+            if (Number(result.changes) > 0) publishLeaderboard();
+            writeJson(res, 200, { ok: true });
+            return true;
+        }
+
         if (url.pathname === '/api/me' && req.method === 'GET') {
             const player = authenticatedPlayer(req);
             if (!player) {

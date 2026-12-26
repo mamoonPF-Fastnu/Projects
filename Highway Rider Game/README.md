@@ -18,6 +18,7 @@ Opening `http://localhost:3000` is recommended. The HTML also detects `file://` 
 - `POST /api/auth/register` and `POST /api/auth/login` create a session and mark the player online.
 - `POST /api/heartbeat` keeps an active player online; players without a heartbeat for 45 seconds become offline.
 - `POST /api/auth/logout` ends the session and marks the player offline when no other session remains.
+- `DELETE /api/account` permanently deletes the signed-in player's account, sessions, and leaderboard score.
 - `POST /api/score` stores the highest score submitted by the signed-in player.
 - `GET /api/leaderboard` returns every player ordered by score.
 - `GET /api/leaderboard/stream` sends real-time leaderboard and presence changes using Server-Sent Events.

@@ -15,7 +15,7 @@
             margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
             background: #0b0e14; font-family: 'Inter', sans-serif; color: #f8fafc;
         }
-        canvas#gameCanvas { display: block; width: 100%; height: 100%; }
+        canvas#gameCanvas { display: block; width: 100%; height: 100%; filter: brightness(var(--game-brightness, 1)); }
         .font-speed { font-family: 'Chakra Petch', sans-serif; }
         .font-hud { font-family: 'Orbitron', sans-serif; }
         .glass-panel {
@@ -158,16 +158,54 @@
                     <div class="font-hud text-lg sm:text-xl font-black tracking-wider text-white">HIGHWAY <span class="text-amber-400">RIDER</span></div>
                     <div class="text-[10px] uppercase tracking-[0.25em] text-slate-300">Moto Studio 3D • Career Lv.<span id="menuLevel">1</span></div>
                 </div>
-                <div id="accountCard" class="glass-panel rounded-xl px-3 py-2 text-left">
-                    <div class="flex items-center gap-3">
-                        <div>
-                            <div id="accountStatus" class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">● OFFLINE</div>
-                            <div id="accountName" class="font-hud text-sm font-black text-white truncate max-w-[150px]">Guest rider</div>
+                <div class="relative pointer-events-auto">
+                    <button id="settingsToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsMenu" class="glass-panel rounded-lg px-3 py-2 text-[10px] font-black tracking-widest text-white hover:border-amber-400 cursor-pointer">
+                        ⚙ SETTINGS <span id="settingsChevron" class="ml-1 text-amber-400">▾</span>
+                    </button>
+                    <div id="settingsMenu" class="glass-panel absolute left-0 top-full mt-2 z-50 hidden w-[min(340px,calc(100vw-24px))] max-h-[72vh] overflow-y-auto rounded-xl p-3 text-left shadow-2xl">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                            <div class="font-hud text-xs font-black tracking-widest text-white">GAME SETTINGS</div>
+                            <button id="settingsClose" type="button" class="px-2 text-lg leading-none text-slate-400 hover:text-white cursor-pointer" aria-label="Close settings">×</button>
                         </div>
-                        <div class="flex gap-1">
-                            <button id="accountBtn" class="px-2 py-1 rounded bg-amber-400 text-black text-[9px] font-black cursor-pointer">SIGN IN</button>
-                            <button id="leaderboardBtn" class="px-2 py-1 rounded bg-white/10 border border-white/15 text-[9px] font-black cursor-pointer">BOARD</button>
-                        </div>
+
+                        <section class="py-3 border-b border-white/10">
+                            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
+                                <label for="brightnessControl" class="text-amber-300">Game brightness</label>
+                                <span id="brightnessValue" class="text-white">100%</span>
+                            </div>
+                            <input id="brightnessControl" type="range" min="60" max="140" value="100" step="5" class="mt-2 w-full accent-amber-400 cursor-pointer" />
+                            <div class="mt-1 flex justify-between text-[9px] text-slate-400"><span>Dim</span><span>Bright</span></div>
+                        </section>
+
+                        <section class="py-3 border-b border-white/10">
+                            <div class="mb-2 text-[10px] font-bold uppercase tracking-widest text-sky-300">Controls</div>
+                            <div class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-[10px]">
+                                <span class="text-slate-300">Accelerate</span><kbd class="text-right text-white">W / ↑</kbd>
+                                <span class="text-slate-300">Brake</span><kbd class="text-right text-white">S / ↓</kbd>
+                                <span class="text-slate-300">Steer left / right</span><kbd class="text-right text-white">A / D · ← / →</kbd>
+                                <span class="text-slate-300">Nitro (while accelerating)</span><kbd class="text-right text-white">SHIFT</kbd>
+                                <span class="text-slate-300">Wheelie</span><kbd class="text-right text-white">SPACE</kbd>
+                                <span class="text-slate-300">Horn</span><kbd class="text-right text-white">H</kbd>
+                                <span class="text-slate-300">Pause / resume</span><kbd class="text-right text-white">P / ESC</kbd>
+                            </div>
+                            <div class="mt-2 text-[9px] leading-relaxed text-slate-400">On touch screens, use the on-screen ◀ ▶, GAS, BRAKE, NITRO, WHEELIE, and HORN buttons.</div>
+                        </section>
+
+                        <section class="pt-3">
+                            <div class="mb-2 text-[10px] font-bold uppercase tracking-widest text-emerald-300">Account management</div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div id="accountStatus" class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold">● OFFLINE</div>
+                                    <div id="accountName" class="font-hud text-sm font-black text-white truncate max-w-[160px]">Guest rider</div>
+                                </div>
+                                <div class="flex shrink-0 gap-1.5">
+                                    <button id="accountBtn" class="px-2.5 py-1.5 rounded bg-amber-400 text-black text-[9px] font-black cursor-pointer">SIGN IN</button>
+                                    <button id="leaderboardBtn" class="px-2.5 py-1.5 rounded bg-white/10 border border-white/15 text-white text-[9px] font-black cursor-pointer">BOARD</button>
+                                </div>
+                            </div>
+                            <button id="deleteAccountBtn" type="button" class="hidden mt-2 w-full rounded border border-red-400/40 bg-red-950/40 px-2.5 py-2 text-left text-[9px] font-black tracking-widest text-red-300 hover:bg-red-900/60 cursor-pointer">DELETE ACCOUNT</button>
+                            <div id="accountActionMessage" class="mt-1 min-h-3 text-[9px] text-slate-400" aria-live="polite"></div>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -361,11 +399,32 @@
                 : ''
         );
         const AUTH_TOKEN_KEY = 'highway_rider_session_v1';
+        const BRIGHTNESS_KEY = 'highway_rider_brightness_v1';
         let authMode = 'login';
         let authState = { token: null, player: null };
         let leaderboardStream = null;
+        let gameBrightness = 100;
 
         try { authState.token = sessionStorage.getItem(AUTH_TOKEN_KEY); } catch (_) {}
+        try {
+            const savedBrightness = Number(localStorage.getItem(BRIGHTNESS_KEY));
+            if (Number.isFinite(savedBrightness) && savedBrightness >= 60 && savedBrightness <= 140) gameBrightness = savedBrightness;
+        } catch (_) {}
+
+        function applyGameBrightness(value) {
+            gameBrightness = Math.max(60, Math.min(140, Number(value) || 100));
+            document.getElementById('brightnessControl').value = String(gameBrightness);
+            document.getElementById('brightnessValue').textContent = `${gameBrightness}%`;
+            document.documentElement.style.setProperty('--game-brightness', String(gameBrightness / 100));
+            try { localStorage.setItem(BRIGHTNESS_KEY, String(gameBrightness)); } catch (_) {}
+        }
+
+        function setSettingsOpen(open) {
+            const menu = document.getElementById('settingsMenu');
+            menu.classList.toggle('hidden', !open);
+            document.getElementById('settingsToggle').setAttribute('aria-expanded', String(open));
+            document.getElementById('settingsChevron').textContent = open ? '▴' : '▾';
+        }
 
         async function apiRequest(path, options = {}) {
             const headers = Object.assign({}, options.headers || {});
@@ -395,11 +454,13 @@
             const status = document.getElementById('accountStatus');
             const name = document.getElementById('accountName');
             const button = document.getElementById('accountBtn');
+            const deleteButton = document.getElementById('deleteAccountBtn');
             status.textContent = online ? '● ONLINE' : '● OFFLINE';
             status.className = `text-[9px] uppercase tracking-widest font-bold ${online ? 'text-emerald-400' : 'text-zinc-400'}`;
             name.textContent = online ? authState.player.username : 'Guest rider';
             button.textContent = online ? 'SIGN OUT' : 'SIGN IN';
             button.className = `px-2 py-1 rounded text-[9px] font-black cursor-pointer ${online ? 'bg-white/10 border border-white/15 text-white' : 'bg-amber-400 text-black'}`;
+            deleteButton.classList.toggle('hidden', !online);
         }
 
         function setAuthState(player, token) {
@@ -552,6 +613,35 @@
             await refreshLeaderboard();
         }
 
+        async function deleteAccount() {
+            if (!authState.player || !authState.token) return;
+            const username = authState.player.username;
+            const confirmed = window.confirm(`Permanently delete the account “${username}” and its leaderboard score? This cannot be undone.`);
+            if (!confirmed) return;
+
+            const button = document.getElementById('deleteAccountBtn');
+            const message = document.getElementById('accountActionMessage');
+            button.disabled = true;
+            button.textContent = 'DELETING…';
+            message.textContent = '';
+            try {
+                await apiRequest('/api/account', { method: 'DELETE' });
+                setAuthState(null, null);
+                save.bestScore = 0;
+                persistSave();
+                renderGarage();
+                message.textContent = 'Account and leaderboard score deleted.';
+                message.className = 'mt-1 min-h-3 text-[9px] text-emerald-300';
+                await refreshLeaderboard();
+            } catch (error) {
+                message.textContent = error.message || 'Could not delete the account. Try again.';
+                message.className = 'mt-1 min-h-3 text-[9px] text-red-300';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'DELETE ACCOUNT';
+            }
+        }
+
         async function bootstrapAccount() {
             updateAccountUI();
             if (authState.token) {
@@ -584,8 +674,28 @@
             renderAuthMode();
         };
         document.getElementById('closeAuthBtn').onclick = closeAuthModal;
-        document.getElementById('accountBtn').onclick = () => authState.player ? signOut() : openAuthModal();
-        document.getElementById('leaderboardBtn').onclick = () => { refreshLeaderboard(); setModalVisible('leaderboardModal', true); };
+        document.getElementById('settingsToggle').onclick = () => {
+            setSettingsOpen(document.getElementById('settingsMenu').classList.contains('hidden'));
+        };
+        document.getElementById('settingsClose').onclick = () => setSettingsOpen(false);
+        document.getElementById('brightnessControl').addEventListener('input', event => applyGameBrightness(event.target.value));
+        applyGameBrightness(gameBrightness);
+        document.addEventListener('click', event => {
+            if (!event.target.closest('#settingsMenu') && !event.target.closest('#settingsToggle')) setSettingsOpen(false);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !document.getElementById('settingsMenu').classList.contains('hidden')) setSettingsOpen(false);
+        });
+        document.getElementById('accountBtn').onclick = () => {
+            setSettingsOpen(false);
+            if (authState.player) signOut(); else openAuthModal();
+        };
+        document.getElementById('deleteAccountBtn').onclick = deleteAccount;
+        document.getElementById('leaderboardBtn').onclick = () => {
+            setSettingsOpen(false);
+            refreshLeaderboard();
+            setModalVisible('leaderboardModal', true);
+        };
         document.getElementById('closeLeaderboardBtn').onclick = () => setModalVisible('leaderboardModal', false);
         bootstrapAccount();
 
