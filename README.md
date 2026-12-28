@@ -154,7 +154,9 @@ Projects/
 <h3>## 📊 Most Used Languages</h3>
 
 
-[![GitHub Stats](https://github-stats-extended.vercel.app/api/top-langs?username=mamoonPF-Fastnu&langs_count=5&theme=ambient_gradient)](https://github-stats-extended.vercel.app/api/top-langs?username=mamoonPF-Fastnu&langs_count=5&theme=ambient_gradient)</p>
+## 📊 Most Used Languages
+
+[![Top Languages](https://github-stats-extended.vercel.app/api/top-langs?username=mamoonPF-Fastnu&langs_count=5&theme=apprentice)](https://github-stats-extended.vercel.app/api/top-langs?username=mamoonPF-Fastnu&langs_count=5&theme=apprentice)</p>
 
 ## Author
 
