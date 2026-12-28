@@ -1,93 +1,98 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#101716" />
-  <title>Long Haul — Truck Simulator</title>
-  <link rel="stylesheet" href="style.css" />
-  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
-  <script type="module" src="game.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Long Haul — Truck Simulator</title>
+<meta name="description" content="Drive detailed trucks through mountain, desert and coastal roads in a full-screen 3D truck simulator." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M12 27 15 5h2l3 22h-3l-1-8-1 8z' fill='%23ffb11f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="game.css" />
 </head>
 <body>
-  <canvas id="world" aria-label="Procedural 3D driving scene"></canvas>
-  <div class="world-grain"></div>
-  <div class="world-shade"></div>
+    <canvas id="gameCanvas"></canvas>
+    <div id="fps" hidden></div>
+    <div id="loading"><h1>LONG <em>HAUL</em></h1><div id="loadBar"><i></i></div><div id="loadText">Starting the engine</div></div>
+    <div id="fade"></div>
 
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="Long Haul home"><span class="brand-mark">LH</span><span>LONG<span class="brand-light">HAUL</span><small>TRUCK SIMULATOR</small></span></a>
-    <div class="top-center"><span class="live-dot"></span><span id="worldLabel">PACIFIC NORTHWEST</span><i></i><span id="clockLabel">08:42 AM</span></div>
-    <div class="top-actions"><button class="icon-btn" id="soundBtn" aria-label="Toggle sound">♫</button><button id="profileBtn" class="profile-chip"><span class="avatar">?</span><span id="profileLabel">GUEST DRIVER</span><span class="chev">⌄</span></button></div>
-  </header>
+    <div id="hud" hidden>
+        <div class="hudTL">
+            <div class="line"><div class="stat"><span>Distance</span><b id="hudDist">0.00 km</b></div><div class="stat"><span>Close passes</span><b id="hudNear">0</b></div></div>
+            <div><span style="font-size:12px">Condition <b id="hudCond">100%</b></span><div class="bar"><i id="condBar" style="width:100%"></i></div></div>
+            <div class="hudBtns"><button id="btnPause">Pause</button><button id="btnCam">Camera</button><button id="btnMute">Sound on</button></div>
+        </div>
+        <div class="hudTC">
+            <div id="timerBox" hidden><span id="hudTimer">45.0</span></div>
+            <div id="goal" hidden><span id="goalText"></span><div class="bar"><i id="goalBar"></i></div></div>
+            <div id="bend" hidden><span id="bendArrow"></span><span id="bendText"></span></div>
+        </div>
+        <div class="hudTR"><div id="hudScore" class="num">0</div><div id="hudCash" class="num">$0</div><div id="hudCombo" class="num"></div><div style="width:90px;margin-left:auto"><div id="comboBar"></div></div></div>
+        <div id="pops"></div><div id="hudTags"></div>
+        <div id="banner"><div id="bannerSmall"></div><div id="bannerBig"></div></div>
+        <canvas id="gps" width="300" height="300"></canvas>
+        <canvas id="tach" width="440" height="440"></canvas>
+        <div id="touchPad">
+            <div class="side" style="left:12px"><button class="tb" data-key="a" aria-label="Steer left">◀</button><button class="tb" data-key="d" aria-label="Steer right">▶</button></div>
+            <div class="side" style="right:12px;flex-wrap:wrap;justify-content:flex-end;width:190px"><button class="tb sm" data-key="h">HORN</button><button class="tb sm" data-key=" "><span id="liftKey">LIFT</span></button><button class="tb sm" data-key="shift">NITRO</button><span id="shiftKeys" style="display:contents"><button class="tb sm" data-key="q">DOWN</button><button class="tb sm" data-key="e">UP</button></span><button class="tb" data-key="s">BRAKE</button><button class="tb" data-key="w">GAS</button></div>
+        </div>
+    </div>
 
-  <main>
-    <section id="home" class="screen home-screen active">
-      <div class="home-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> THE ROAD IS YOURS</div>
-        <h1>GO<br /><em>THE</em> DISTANCE<span class="period">.</span></h1>
-        <p class="home-intro">Find your rhythm on the open road. Build your rig, take the long way, and make every mile count.</p>
-        <div class="home-actions"><button class="button button-primary" data-go="drive"><span>▶</span> START YOUR ENGINE</button><button class="button button-quiet" data-go="garage">VISIT THE GARAGE <span>↗</span></button></div>
-        <div class="route-note"><span class="route-icon">⌖</span><span><b>SCENIC ROUTE 06</b><small>Mountains · Redwood Pass · 42 mi</small></span><span class="route-weather">☀ <b>72°</b></span></div>
-      </div>
-      <div class="home-bottom"><span>BUILT FOR THE LONG HAUL</span><span class="scroll-cue">SCROLL TO EXPLORE <b>↓</b></span><span>V 0.1 · EARLY ACCESS</span></div>
-      <div class="home-hud"><span class="hud-ring">◌</span><div><small>YOUR CURRENT RIG</small><b id="homeTruckName">CASCADIA 125</b><span>◆ 4.8 DRIVER RATING</span></div></div>
-    </section>
+    <div id="titleScreen" class="screen" hidden>
+        <div class="top">
+            <h1>LONG <em>HAUL</em></h1>
+            <div class="wallet"><div><span>Driver level</span><b id="menuLevel">1</b><div class="xp"><i id="xpBar"></i></div></div><div><span>Best haul</span><b id="menuBest">0</b></div><div><span>Cash</span><b id="menuCash" style="color:var(--green)">$0</b></div><button id="profileBtn">Driver profile</button><button id="leaderboardBtn">Leaderboard</button><button id="settingsBtn">Settings</button></div>
+        </div>
+        <div class="bikeInfo">
+            <div class="bikeHead"><button id="prevBikeBtn" aria-label="Previous vehicle">◀</button><button id="nextBikeBtn" aria-label="Next vehicle">▶</button><h2 id="bikeName"></h2><span id="bikeCount" class="num"></span></div>
+            <div id="statbars" class="statbars"></div><div id="specs"></div>
+            <div class="tune"><button id="upgPower"></button><button id="upgHandle"></button><button id="upgBrake"></button></div>
+            <div id="paints"></div>
+        </div>
+        <div class="setup panel">
+            <div class="row"><span>Drive mode</span><div class="seg"><button data-game="career">Delivery career</button><button data-game="endless">Endless haul</button><button data-game="timetrial">Time trial</button><button data-game="freeride">Free roam</button></div></div>
+            <div id="modeInfo"></div>
+            <div class="row"><span>Map</span><div id="maps"></div><small id="mapInfo"></small></div>
+            <div class="row"><span>Time of day</span><div class="seg"><button data-time="day">Day</button><button data-time="sunset">Sunset</button><button data-time="night">Night</button><button data-time="cycle">Changing</button></div></div>
+            <div class="row"><span>Weather</span><div class="seg"><button data-weather="clear">Clear</button><button data-weather="rain">Rain</button><button data-weather="fog">Fog</button></div></div>
+            <button id="rideBtn" class="go">DRIVE</button>
+        </div>
+    </div>
 
-    <section id="drive" class="screen drive-screen">
-      <div class="drive-top"><div class="back-title"><button class="round-btn" data-go="home">←</button><span><small id="driveModeLabel">FREE ROAM</small><b id="driveArea">REDWOOD PASS</b></span></div><div class="drive-weather"><span id="weatherIcon">☀</span><span><b id="weatherTemp">72°</b><small id="weatherLabel">CLEAR SKIES</small></span></div></div>
-      <div class="mission-toast" id="missionToast"><span>✦</span><div><small>DELIVERY ACCEPTED</small><b id="toastTitle">Take it easy out there.</b></div><button id="toastClose">×</button></div>
-      <div class="drive-hud">
-        <div class="hud-top-left"><div class="hud-card route-card"><span class="hud-icon">⌖</span><div><small>NEXT WAYPOINT</small><b id="waypointLabel">FREE ROAM</b><span id="distanceLabel">No active delivery</span></div><button id="mapBtn" class="map-open">MAP ↗</button></div><div class="hud-card truck-card"><span class="truck-mini">▰</span><div><small>VEHICLE CONDITION</small><b><span id="conditionValue">100</span>% <i class="condition-track"><u id="conditionBar"></u></i></b><span id="fuelLabel">FUEL 94%</span></div></div></div>
-        <div class="speed-cluster"><div class="speed-unit">KM/H</div><div class="speed-value" id="speedValue">0</div><div class="gear-line"><span id="gearValue">N</span><span>·</span><span id="engineState">ENGINE OFF</span></div><div class="speed-track"><i id="speedBar"></i></div></div>
-        <div class="hud-bottom-left"><div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>DRIVE</span><kbd>C</kbd><span>CAMERA</span><kbd>E</kbd><span>EXIT</span></div></div>
-        <div class="hud-bottom-right"><button id="startEngineBtn" class="engine-btn"><span>⏻</span><b>START ENGINE</b><small>CLICK TO IGNITE</small></button><button id="pauseBtn" class="round-btn">Ⅱ</button></div>
-        <div id="walkPrompt" class="walk-prompt"><span>ON FOOT</span><b>WASD to walk · E to enter truck</b></div>
-      </div>
-      <div id="cockpitOverlay" class="cockpit-overlay"><div class="cockpit-windshield"></div><div class="cockpit-dash"><div class="cockpit-screen"><span>LONG HAUL · AT</span><b id="cockpitSpeed">00</b><small>KM/H &nbsp; · &nbsp; D</small></div><div class="cockpit-wheel"><i></i></div><div class="cockpit-trim"></div></div></div>
-      <div id="mapPanel" class="map-panel"><div class="panel-heading"><div><small>ROUTE OVERVIEW</small><b id="mapPanelTitle">REDWOOD PASS</b></div><button class="close-btn" data-close="mapPanel">×</button></div><div class="map-art" id="mapArt"><div class="map-river"></div><div class="map-road"></div><div class="map-you">YOU ARE HERE <i></i></div><span class="map-name map-name-a">MILLER'S CREEK</span><span class="map-name map-name-b">NORTH RIDGE</span><span class="map-name map-name-c">REDWOOD PASS</span><span class="map-scale">0 ───── 5 mi</span></div><p class="map-tip">Stay on the marked route to keep your cargo safe.</p></div>
-      <div id="pausePanel" class="pause-panel"><small>TAKE YOUR TIME</small><h2>PAUSED<span>.</span></h2><p>Your rig is safely stopped.</p><button id="resumeBtn" class="button button-primary">RESUME DRIVE</button><button class="button button-quiet" data-go="home">END SESSION</button></div>
-    </section>
+    <div id="pauseScreen" class="screen dialog" hidden><div class="panel" style="max-width:300px"><h2>PAUSED</h2><div class="stack"><button id="resumeBtn" class="go" style="font-size:20px">RESUME</button><button id="pauseSettingsBtn">Settings and controls</button><button id="pauseGarageBtn">Quit to garage</button></div></div></div>
 
-    <section id="garage" class="screen inner-screen">
-        <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR FLEET</div><h2>THE <em>GARAGE</em><span class="period">.</span></h2><p>Every rig has a story. Make this one yours.</p></div><div class="garage-stat"><small>DRIVER BALANCE</small><b>$<span id="moneyValue">12,450</span></b><span>◇ KEEP ON TRUCKIN'</span></div></div>
-      <div class="garage-layout"><aside class="fleet-list"><div class="list-heading">AVAILABLE RIGS <span>03</span></div><button class="rig-option selected" data-rig="cascadia"><span class="rig-thumb">▰</span><span><b>CASCADE LONG HAUL</b><small>LONG-HAUL TRACTOR · CUSTOM</small></span><i>OWNED</i></button><button class="rig-option locked" data-rig="western"><span class="rig-thumb">▰</span><span><b>SUMMIT BOX HAULER</b><small>REGIONAL DELIVERY TRUCK</small></span><i>$24,000</i></button><button class="rig-option locked" data-rig="kenworth"><span class="rig-thumb">▰</span><span><b>QUARRY TIPPER 8X4</b><small>HEAVY-DUTY DUMP TRUCK</small></span><i>$32,000</i></button><div class="garage-tip">Earn more by completing deliveries. Your next rig is out there.</div></aside>
-        <div class="custom-panel"><div class="custom-head"><div><small>CONFIGURE YOUR RIG</small><b id="customTruckName">CASCADE LONG HAUL</b></div><span class="availability"><i></i> READY TO ROLL</span></div><div class="custom-preview"><span class="preview-label">EXTERIOR VIEW <span>↻ DRAG TO ROTATE</span></span><div class="paint-glow"></div><span class="custom-nameplate">LONG HAUL <i>✦</i></span></div><div class="custom-tabs"><button class="custom-tab active" data-tab="paint">PAINT</button><button class="custom-tab" data-tab="lights">LIGHTS</button><button class="custom-tab" data-tab="cabin">CABIN</button><button class="custom-tab" data-tab="tyres">TYRES</button></div><div id="optionGrid" class="option-grid"></div><div class="custom-footer"><span><small>EST. CONFIGURATION VALUE</small><b>$<span id="configValue">145,000</span></b></span><div class="garage-actions"><button id="cleanTruck" class="button button-quiet">✦ CLEAN</button><button id="saveConfig" class="button button-primary">SAVE CONFIGURATION <span>→</span></button></div></div></div>
-      </div>
-      <button class="page-back" data-go="home">← BACK TO HOME</button>
-    </section>
+    <div id="settingsScreen" class="screen dialog" hidden><div class="panel"><h2>SETTINGS</h2>
+        <div class="tabs seg"><button data-tab="picture">Graphics</button><button data-tab="drive">Driving</button><button data-tab="keys">Controls</button></div>
+        <div data-page="picture"><div id="customTag" hidden>Custom mix</div>
+            <div class="opt"><span>Preset</span><div class="seg"><button data-set="quality" data-val="auto">Auto</button><button data-set="quality" data-val="low">Low</button><button data-set="quality" data-val="medium">Medium</button><button data-set="quality" data-val="high">High</button><button data-set="quality" data-val="ultra">Ultra</button></div><small>Every change is visible at once. Auto picks what suits this computer.</small></div>
+            <div class="opt"><span>Shaders</span><div class="seg"><button data-set="shaders" data-val="low">Low</button><button data-set="shaders" data-val="medium">Medium</button><button data-set="shaders" data-val="high">High</button><button data-set="shaders" data-val="ultra">Ultra</button></div><small>Surface detail and film colours (Medium), bloom and speed blur (High), sunlit haze and long views (Ultra).</small></div>
+            <div class="opt"><span>Shadows</span><div class="seg"><button data-set="shadows" data-val="off">Off</button><button data-set="shadows" data-val="baked">Baked</button><button data-set="shadows" data-val="soft">Soft dynamic</button></div></div>
+            <div class="opt"><span>Reflections</span><div class="seg"><button data-set="reflect" data-val="off">Off</button><button data-set="reflect" data-val="cube">Cubemap</button><button data-set="reflect" data-val="gloss">High gloss + road</button></div><small>High gloss adds stronger paint and glass reflections and mirrors the scene in wet roads.</small></div>
+            <div class="opt"><span>Refractions</span><div class="seg"><button data-set="refract" data-val="off">Off</button><button data-set="refract" data-val="on">Glass and windscreen</button></div><small>See through curved glass, with light bent by the windscreen and by raindrops.</small></div>
+            <div class="opt"><span>Anti-aliasing</span><div class="seg"><button data-set="aa" data-val="off">Off</button><button data-set="aa" data-val="fxaa">FXAA</button><button data-set="aa" data-val="msaa">MSAA</button></div></div>
+            <div class="opt"><span>V-Sync</span><div class="seg"><button data-set="vsync" data-val="true">On</button><button data-set="vsync" data-val="false">Off</button></div><small>On matches your screen for smooth, tear-free motion. Off runs as fast as it can.</small></div>
+            <div class="opt"><span>Resolution</span><div class="seg"><button data-set="res" data-val="native">Always native</button><button data-set="res" data-val="dynamic">Dynamic</button></div><small>Dynamic lowers it a little, only when the frame rate would drop.</small></div>
+            <div class="opt"><span>Performance overlay (F)</span><div class="seg"><button data-set="fps" data-val="true">On</button><button data-set="fps" data-val="false">Off</button></div></div>
+            <div id="gpu"></div></div>
+        <div data-page="drive" hidden>
+            <div class="opt"><span>Assistance</span><div class="seg"><button data-set="assist" data-val="true">Assisted</button><button data-set="assist" data-val="false">Pro</button></div><small>Pro turns off ABS, traction, stability and wheelie control.</small></div>
+            <div class="opt"><span>Steering sensitivity</span><div class="slide"><input id="steerSens" type="range" min="0.5" max="1.5" step="0.05" aria-label="Steering sensitivity" /><b id="steerVal"></b><button id="steerReset" type="button">Balanced</button></div><small>Lower is calmer, higher turns and leans faster.</small></div>
+            <div class="opt"><span>Gearbox</span><div class="seg"><button data-set="gearbox" data-val="auto">Automatic</button><button data-set="gearbox" data-val="manual">Manual (Q / E)</button></div></div>
+            <div class="opt"><span>Traffic</span><div class="seg"><button data-set="traffic" data-val="light">Light</button><button data-set="traffic" data-val="normal">Normal</button><button data-set="traffic" data-val="heavy">Heavy</button></div><small>Applies from your next drive.</small></div>
+            <div class="opt"><span>Camera shake</span><div class="seg"><button data-set="shake" data-val="true">On</button><button data-set="shake" data-val="false">Off</button></div></div>
+            <div class="opt"><span>Units</span><div class="seg"><button data-set="units" data-val="km">km/h</button><button data-set="units" data-val="mph">mph</button></div></div>
+            <div class="opt"><span>Volume</span><input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
+        </div>
+        <div data-page="keys" hidden>
+            <div class="keys"><div>Throttle, brake <kbd>W S / ↑ ↓</kbd></div><div>Steer <kbd>A D / ← →</kbd></div><div>Handbrake <kbd>Space</kbd></div><div>Engine boost <kbd>Shift</kbd></div><div>Horn <kbd>H</kbd></div><div>Camera <kbd>C</kbd></div><div>Look back <kbd>B</kbd></div><div>Back to the road <kbd>R</kbd></div><div>Reverse <kbd>Hold brake</kbd></div><div>Pause <kbd>Esc</kbd></div><div>Gear down, up <kbd>Q E</kbd></div><div>Gamepad <kbd>Supported</kbd></div></div>
+            <div class="note">3D models by Vinish Kapoor (vinish.dev), CC BY 4.0, modified. <a href="assets/credits.txt" target="_blank" style="color:inherit">All credits</a></div></div>
+        <button id="settingsClose" class="go" style="font-size:19px">DONE</button></div></div>
 
-    <section id="missions" class="screen inner-screen">
-      <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> WORK THE ROAD</div><h2>FIND YOUR <em>HAUL</em><span class="period">.</span></h2><p>Pick a load. Get it there. Bring home the pay.</p></div><div class="garage-stat"><small>COMPLETED DELIVERIES</small><b id="deliveryCount">00</b><span>KEEP BUILDING YOUR REPUTATION</span></div></div>
-      <div class="mission-layout"><div class="mission-feature"><div class="feature-top"><span>FEATURED CONTRACT</span><span class="contract-tag">HIGH VALUE</span></div><div class="feature-art"><span class="feature-sun"></span><span class="feature-road"></span><span class="feature-truck">▰</span><span class="feature-mountains">⌃　⌃　⌃</span><div class="feature-distance"><b>184</b><small>MILES</small></div></div><div class="feature-body"><div><h3>Timber to the coast</h3><p>Move a full load of sustainably harvested timber from Miller's Creek to Port Mason.</p></div><div class="contract-details"><span><small>PAYMENT</small><b>$2,850</b></span><span><small>TIME LIMIT</small><b>18 min</b></span><span><small>CARGO</small><b>Heavy</b></span></div><button id="acceptMission" class="button button-primary">ACCEPT DELIVERY <span>→</span></button></div></div>
-        <div class="contract-list"><div class="list-heading">MORE CONTRACTS <span>02</span></div><article class="contract-row"><span class="cargo-icon">◫</span><div><small>FRAGILE · 82 MI</small><b>Electronics to North Ridge</b><span>Estimated 8 min · Medium handling</span></div><b class="contract-pay">$1,420</b><button class="accept-small" data-mission="electronics">TAKE JOB ↗</button></article><article class="contract-row"><span class="cargo-icon">▤</span><div><small>STANDARD · 64 MI</small><b>Fresh produce to Milltown</b><span>Estimated 6 min · Easy handling</span></div><b class="contract-pay">$980</b><button class="accept-small" data-mission="produce">TAKE JOB ↗</button></article><div class="contract-note">Deliveries pay out when you reach the destination marker. Cargo damage lowers your final payout.</div></div></div>
-      <button class="page-back" data-go="home">← BACK TO HOME</button>
-    </section>
+    <div id="gameOverScreen" class="screen dialog" hidden><div class="panel"><div id="goBadge" hidden></div><h2 id="goTitle"></h2><div id="goRows"></div><div class="two"><button id="retryBtn" class="go">DRIVE AGAIN</button><button id="goGarageBtn">Garage</button></div></div></div>
 
-    <section id="leaderboard" class="screen inner-screen">
-      <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE ROAD NEVER SLEEPS</div><h2>TOP <em>DRIVERS</em><span class="period">.</span></h2><p>Freight, miles, and a name worth remembering.</p></div><div class="live-status"><i class="live-dot"></i><span>LIVE LEADERBOARD<small id="leaderboardStatus">CONNECTING TO DRIVER NETWORK</small></span></div></div>
-      <div class="leaderboard-wrap"><div class="leader-table-head"><span>RANK</span><span>DRIVER</span><span>STATUS</span><span>DELIVERIES</span><span>TOTAL EARNED</span></div><div id="leaderboardRows"><div class="loading-row">Loading the driver network…</div></div><div class="leader-foot"><span><i class="live-dot"></i> UPDATES IN REAL TIME</span><span>FAIR ROADS. CLEAN DELIVERIES.</span></div></div><button class="page-back" data-go="home">← BACK TO HOME</button>
-    </section>
+    <div id="accountPanel" class="screen dialog" hidden><div class="panel account-panel"><button class="account-close" data-close-account aria-label="Close">×</button><h2>DRIVER <em>PROFILE</em></h2><div id="accountSignedOut"><div class="tabs seg"><button class="account-tab on" data-auth-tab="login">Sign in</button><button class="account-tab" data-auth-tab="register">Create account</button></div><form id="authForm"><label>Driver name<input name="username" autocomplete="username" minlength="3" maxlength="20" required /></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required /></label><p id="authMessage" class="account-message"></p><button class="go" type="submit" id="authSubmit">SIGN IN</button></form></div><div id="accountSignedIn" hidden><p>Signed in as <b id="accountName"></b></p><div class="account-stats"><span>Deliveries<b id="accountDeliveries">0</b></span><span>Total earned<b id="accountEarned">$0</b></span></div><button id="signOutBtn">SIGN OUT</button><button id="deleteAccountBtn" class="account-delete">DELETE ACCOUNT</button></div><small>Profiles and leaderboard data use this game's server.</small></div></div>
+    <div id="leaderboardPanel" class="screen dialog" hidden><div class="panel leaderboard-panel"><button class="account-close" data-close-leaderboard aria-label="Close">×</button><h2>TOP <em>DRIVERS</em></h2><p id="leaderboardStatus">Connecting to the live board…</p><div id="leaderboardRows" class="account-leaderboard"></div></div></div>
 
-    <section id="settings" class="screen inner-screen">
-      <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MAKE THE ROAD YOURS</div><h2>ROAD <em>SETTINGS</em><span class="period">.</span></h2><p>Set the scene and settle into your own pace.</p></div></div>
-      <div class="settings-grid">
-        <div class="settings-card"><div class="settings-icon">☼</div><div><small>TIME OF DAY</small><b>Choose your light</b><p>Golden hour, bright noon, or the quiet night.</p></div><div class="segmented" id="timeOptions"><button data-time="dawn">DAWN</button><button class="selected" data-time="day">DAY</button><button data-time="dusk">DUSK</button><button data-time="night">NIGHT</button></div></div>
-        <div class="settings-card map-settings-card"><div class="settings-icon">⌖</div><div><small>WORLD REGION</small><b id="mapTitle">Redwood Pass</b><p>Choose a route and its scenery.</p></div><div class="map-options" id="mapOptions"><button class="selected" data-map="redwood"><img src="assets/maps/mountain.webp" alt="Mountain route"/><span>REDWOOD PASS</span></button><button data-map="desert"><img src="assets/maps/desert.webp" alt="Desert route"/><span>SUNSET BASIN</span></button><button data-map="city"><img src="assets/maps/city.webp" alt="City route"/><span>PORT MASON</span></button></div></div>
-        <div class="settings-card"><div class="settings-icon">◉</div><div><small>CAMERA VIEW</small><b>Pick your perspective</b><p>Switch views anytime while you drive.</p></div><div class="segmented" id="cameraOptions"><button class="selected" data-camera="third">CHASE</button><button data-camera="first">CABIN</button></div></div>
-        <div class="settings-card"><div class="settings-icon">⚙</div><div><small>DRIVING ASSISTS</small><b>Simulation feel</b><p>Choose how much help you want on the road.</p></div><div class="segmented" id="assistOptions"><button data-assist="relaxed">RELAXED</button><button class="selected" data-assist="realistic">REALISTIC</button></div></div>
-        <div class="settings-card"><div class="settings-icon">☂</div><div><small>WEATHER</small><b>Set the conditions</b><p>Weather changes visibility and road grip.</p></div><div class="segmented" id="weatherOptions"><button class="selected" data-weather="clear">CLEAR</button><button data-weather="rain">RAIN</button><button data-weather="fog">FOG</button></div></div>
-        <div class="settings-card"><div class="settings-icon">✦</div><div><small>GRAPHICS</small><b>Choose your quality</b><p>Auto adapts to your PC; higher settings add resolution and softer shadows.</p></div><div class="segmented" id="qualityOptions"><button class="selected" data-quality="auto">AUTO</button><button data-quality="medium">MEDIUM</button><button data-quality="high">HIGH</button><button data-quality="ultra">ULTRA</button></div></div>
-        <div class="settings-card"><div class="settings-icon">◈</div><div><small>DRIVE MODE</small><b>What’s the plan?</b><p>Take a job, chase the clock, or just roam.</p></div><div class="segmented" id="modeOptions"><button class="selected" data-mode="free">FREE ROAM</button><button data-mode="career">DELIVERY</button><button data-mode="timetrial">TIME TRIAL</button></div></div>
-      </div><button class="page-back" data-go="home">← BACK TO HOME</button>
-    </section>
-
-    <section id="account" class="screen inner-screen account-screen">
-      <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR MILES, YOUR NAME</div><h2>DRIVER <em>PROFILE</em><span class="period">.</span></h2><p>Sign in to keep your haul records and appear on the live board.</p></div></div>
-      <div class="account-card"><div class="account-emblem">LH</div><div id="accountSignedOut"><div class="account-tabs"><button class="account-tab active" data-auth-tab="login">SIGN IN</button><button class="account-tab" data-auth-tab="register">CREATE ACCOUNT</button></div><form id="authForm"><label>DRIVER NAME<input name="username" autocomplete="username" minlength="3" maxlength="20" placeholder="3–20 letters, numbers, or _" required /></label><label>PASSWORD<input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required /></label><p class="form-message" id="authMessage"></p><button class="button button-primary" type="submit" id="authSubmit">SIGN IN TO THE ROAD <span>→</span></button></form></div><div id="accountSignedIn" hidden><div class="signed-in-label">SIGNED IN AS</div><h3 id="accountName">Driver</h3><p>Your profile and delivery earnings are saved to this device's game server.</p><div class="account-summary"><span>DELIVERIES<b id="accountDeliveries">0</b></span><span>TOTAL EARNED<b id="accountEarned">$0</b></span></div><button id="signOutBtn" class="button button-quiet">SIGN OUT</button><button id="deleteAccountBtn" class="delete-link">DELETE ACCOUNT</button></div><p class="account-note">Accounts are for this simulator prototype. Use a unique password, not one you use elsewhere.</p></div><button class="page-back" data-go="home">← BACK TO HOME</button>
-    </section>
-  </main>
-
-  <nav class="bottom-nav"><button class="nav-link active" data-go="home"><span>⌂</span> HOME</button><button class="nav-link" data-go="drive"><span>◉</span> DRIVE</button><button class="nav-link" data-go="garage"><span>▰</span> GARAGE</button><button class="nav-link" data-go="missions"><span>▧</span> JOBS</button><button class="nav-link" data-go="leaderboard"><span>≋</span> LEADERBOARD</button><button class="nav-link" data-go="settings"><span>⚙</span> SETTINGS</button></nav>
-  <div id="toast" class="toast" role="status"></div>
+    <script>if (location.protocol === 'file:') document.getElementById('loadText').textContent = 'Run start.cmd to launch the game locally.';</script>
+<script type="module" src="game.js"></script>
+<script type="module" src="account.js"></script>
 </body>
 </html>
