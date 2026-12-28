@@ -140,12 +140,13 @@ Projects/
 └── README.md
 ```
 
-## GitHub stats
+## 📊 GitHub Stats
+[![GitHub Stats](https://github-stats-extended.vercel.app/api?username=mamoonPF-Fastnu&rank_icon=github&custom_title=Statistics&show_icons=true&include_all_commits=true&theme=dark_github)](https://github-stats-extended.vercel.app/api?username=mamoonPF-Fastnu&rank_icon=github&custom_title=Statistics&show_icons=true&include_all_commits=true&theme=dark_github)
 
-<p align="center">
-  <img height="180" src="https://github-readme-stats.vercel.app/api?username=mamoonPF-Fastnu&show_icons=true&theme=tokyonight&hide_border=true&include_all_commits=true" alt="GitHub stats" />
-  <img height="180" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mamoonPF-Fastnu&layout=compact&theme=tokyonight&hide_border=true" alt="Top languages" />
-</p>
+<h3>## 📊 Most Used Languages</h3>
+
+
+[![GitHub Stats](https://github-stats-extended.vercel.app/api/top-langs?username=mamoonPF-Fastnu&langs_count=5&theme=ambient_gradient)](https://github-stats-extended.vercel.app/api/top-langs?username=mamoonPF-Fastnu&langs_count=5&theme=ambient_gradient)</p>
 
 ## Author
 
