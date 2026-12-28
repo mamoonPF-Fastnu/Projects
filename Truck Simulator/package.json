@@ -1,0 +1,15 @@
+{
+  "name": "truck-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A procedural 3D truck-driving and free-roam browser prototype",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "engines": {
+    "node": ">=22.13.0 <27"
+  }
+}

@@ -33,3 +33,23 @@ services:
           type: web
           name: highway-rider-api
           envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: long-haul-truck-simulator
+    runtime: node
+    rootDir: Truck Simulator
+    plan: 0.5c-512mb
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: long-haul-sqlite
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 26.15.1
+      - key: DATABASE_PATH
+        value: /var/data/long-haul.sqlite
