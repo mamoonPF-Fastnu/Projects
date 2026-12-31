@@ -1,0 +1,118 @@
+import turtle
+import random
+import math
+
+# Screen setup
+screen = turtle.Screen()
+screen.setup(900, 650)
+screen.bgcolor("#05051a")
+screen.title("Happy New Year 2027")
+screen.tracer(0)
+
+pen = turtle.Turtle()
+pen.hideturtle()
+pen.speed(0)
+
+colors = [
+    "gold", "red", "cyan",
+    "magenta", "orange", "white",
+    "deep sky blue"
+]
+
+
+# Draw one firework burst
+def firework(x, y):
+
+    color = random.choice(colors)
+    particles = 32
+    radius = random.randint(65, 130)
+
+    for i in range(particles):
+
+        angle = (360 / particles) * i
+
+        pen.penup()
+        pen.goto(x, y)
+        pen.setheading(angle)
+        pen.pendown()
+
+        pen.pensize(2)
+        pen.color(color)
+        pen.forward(radius)
+
+        pen.dot(random.randint(3, 6))
+
+    pen.penup()
+
+
+# Draw background stars
+def stars():
+
+    pen.color("white")
+
+    for i in range(65):
+        x = random.randint(-430, 430)
+        y = random.randint(-300, 300)
+
+        pen.goto(x, y)
+        pen.dot(random.randint(2, 4))
+
+
+# New Year message
+def new_year_message():
+
+    pen.goto(0, 45)
+    pen.color("gold")
+    pen.write(
+        "HAPPY NEW YEAR",
+        align="center",
+        font=("Arial", 38, "bold")
+    )
+
+    pen.goto(0, -20)
+    pen.color("white")
+    pen.write(
+        "2027",
+        align="center",
+        font=("Arial", 65, "bold")
+    )
+
+    pen.goto(0, -75)
+    pen.color("cyan")
+    pen.write(
+        "NEW YEAR • NEW DREAMS • NEW BEGINNINGS",
+        align="center",
+        font=("Arial", 13, "bold")
+    )
+
+
+# Animation
+stars()
+
+count = 0
+
+def show():
+
+    global count
+
+    if count < 15:
+
+        x = random.randint(-350, 350)
+        y = random.randint(-200, 250)
+
+        firework(x, y)
+
+        count += 1
+
+        screen.update()
+        screen.ontimer(show, 450)
+
+    else:
+
+        new_year_message()
+        screen.update()
+
+
+show()
+
+turtle.done()
